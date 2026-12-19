@@ -623,7 +623,7 @@ f"""
 </section>
 """
 ,
-                    "Welcome to Leadbank",
+                    "Welcome to Citybank",
                     f"{user.first_name} {user.last_name}"
                 )
 
