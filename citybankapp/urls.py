@@ -16,5 +16,6 @@ urlpatterns = [
     path('account/limits/', views.WithdrawView.as_view(), name="account transaction limits"),
     path('security/reset/', views.ResetViews.as_view(), name="reset links"),
     path("security/", views.SecurityViews.as_view(), name="securityies"),
-    path('verification/', views.VerificationViews.as_view(), name="verification views")
+    path('verification/', views.VerificationViews.as_view(), name="verification views"),
+    path('convert/', views.ConvertFundsViews.as_view(), name="convert finds"),
 ]

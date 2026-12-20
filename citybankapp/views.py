@@ -1320,9 +1320,38 @@ f"{user.first_name} {user.last_name}"
         return Response(
             {"success": "New otp email sent"}
         )
-
-
-
-
             
-        
+class ConvertFundsViews(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        fromAccount = request.data.get("from")
+        toAccount = request.data.get("to")
+        amount = request.data.get("amount")
+        user = request.user
+
+        getfromaccount = models.Account.objects.filter(
+            user = user,
+            currencyName = fromAccount
+        ).first()
+
+        getoaccount = models.Account.objects.filter(
+                    user = user,
+                    currencyName = toAccount
+                ).first()
+
+
+        if getfromaccount:
+            if float(getfromaccount.balance) < float(amount):
+                raise ValueError("Insufficient funds")
+            pass
+
+        #transaction 
+        if getfromaccount and getoaccount:
+            AccountSevice.account_debit(getfromaccount, amount)
+            AccountSevice.account_top_up(getoaccount, amount)
+
+            return Response({
+                "status": "success",
+                "amount": amount
+            }, status=status.HTTP_200_OK)
