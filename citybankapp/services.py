@@ -21,45 +21,42 @@ User = get_user_model()
 class AuthService:
 
     @staticmethod
+    
     def login(request, email, password):
 
-        print("EMAIL:", email)
-        print("PASSWORD", password)
-
         check_user = User.objects.filter(email__iexact=email).first()
-        print("CHECK USER:", check_user)
 
         if not check_user:
-            raise ValueError("User does not exits")
+            raise ValueError("Invalid Credentials")
 
-        print("PASSWORD VALID:", check_user.check_password(password))
+        # Check password first
+        if not check_user.check_password(password):
+            raise ValueError("Invalid Credentials")
 
+        # Check account status before authenticate
+        if not check_user.status:
+            raise ValueError("Account does not exist")
+
+        if not check_user.is_active:
+            raise ValueError("Account Disabled")
+
+        # Authenticate after validating account status
         user = authenticate(
             request,
-            username=email,
+            username=check_user.email,
             password=password
         )
 
-        print("AUTH USER:", user)
-
         if not user:
-            raise ValueError("Inavalid Credentials")
+            raise ValueError("Invalid Credentials")
 
-        if not user.status:
-            raise ValueError("User does not exit")
-
-        if not user.is_active:
-            raise ValueError("Account Disabled")
-        
         models.AuthToken.objects.filter(user=user).delete()
-        
+
         token = models.AuthToken.objects.create(
             user=user,
             token=models.AuthToken.generate(),
             expires_at=timezone.now() + timedelta(days=7)
         )
-
-        #refresh = RefreshToken.for_user(user)
 
         return {
             "access": str(token.token),
@@ -70,7 +67,7 @@ class AuthService:
                 "email": user.email,
             }
         }
-    
+
     def verify_password(user, password):
         return authenticate(email=user.email, password=password)
     
