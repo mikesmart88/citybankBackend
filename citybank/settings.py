@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'citybankapp',
+    'dropickupapp',
     'rest_framework',
     'corsheaders',
 ]
